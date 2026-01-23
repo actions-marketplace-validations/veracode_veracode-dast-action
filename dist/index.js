@@ -29855,6 +29855,9 @@ async function getResourceByAttribute(vid, vkey, resource) {
         actualVid = vid.split('-')[1] || '';
         actualVkey = vkey.split('-')[1] || '';
     }
+    console.log('queryAttribute:', queryAttribute);
+    console.log('queryValue:', queryValue);
+    console.log('resourceUri:', resourceUri);
     const encodedQueryValue = encodeURIComponent(queryValue);
     const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
     const queryUrl = resourceUri + urlQueryParams;
@@ -29868,6 +29871,12 @@ async function getResourceByAttribute(vid, vkey, resource) {
         }),
     };
     const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
+    console.log('queryUrl:', queryUrl);
+    console.log('queryAttribute:', queryAttribute);
+    console.log('queryValue:', queryValue);
+    console.log('resourceUri:', resourceUri);
+    console.log('appUrl:', appUrl);
+    console.log('headers:', headers);
     try {
         const response = await fetch(appUrl, { headers });
         const data = await response.json();

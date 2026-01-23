@@ -69,7 +69,9 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
     actualVid = vid.split('-')[1] || '';  // Extract part after '-'
     actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
-  
+  console.log('queryAttribute:', queryAttribute);
+  console.log('queryValue:', queryValue); 
+  console.log('resourceUri:', resourceUri);
   // URL encode the query value
   const encodedQueryValue = encodeURIComponent(queryValue);
   const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
@@ -83,7 +85,16 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
       method: 'GET',
     }),
   };
+  
   const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
+
+  console.log('queryUrl:', queryUrl);
+  console.log('queryAttribute:', queryAttribute);
+  console.log('queryValue:', queryValue); 
+  console.log('resourceUri:', resourceUri);
+  console.log('appUrl:', appUrl);
+  console.log('headers:', headers);
+
   try {
     const response = await fetch(appUrl, { headers });
     const data = await response.json();
