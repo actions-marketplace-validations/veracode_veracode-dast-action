@@ -30447,14 +30447,19 @@ function parseVeracodeFindingID(vid) {
 }
 function getSeverityLabel(severity) {
     if (severity >= 5)
-        return 'severity-critical';
+        return 'VeracodeFlaw: Very High';
     if (severity >= 4)
-        return 'severity-high';
+        return 'VeracodeFlaw: High';
     if (severity >= 3)
-        return 'severity-medium';
+        return 'VeracodeFlaw: Medium';
     if (severity >= 2)
-        return 'severity-low';
-    return 'severity-informational';
+        return 'VeracodeFlaw: Low';
+    if (severity >= 1)
+        return 'VeracodeFlaw: Very Low';
+    return 'VeracodeFlaw: Informational';
+}
+function getCWELabel(cweId) {
+    return `CWE-${cweId}`;
 }
 async function createOrUpdateIssue(octokit, finding, options) {
     const vid = createVeracodeFindingID(finding);
@@ -30469,15 +30474,11 @@ async function createOrUpdateIssue(octokit, finding, options) {
     bodyText += `**Plugin:** ${finding.finding_details.plugin}\n\n`;
     bodyText += `**Severity:** ${finding.finding_details.severity}\n\n`;
     bodyText += `**Attack Vector:** ${finding.finding_details.attack_vector}\n\n`;
-    bodyText += `**Status:** ${finding.finding_status.status}\n\n`;
-    bodyText += `**Resolution:** ${finding.finding_status.resolution}\n\n`;
-    bodyText += `**Resolution Status:** ${finding.finding_status.resolution_status}\n\n`;
-    bodyText += `**First Found:** ${finding.finding_status.first_found_date}\n\n`;
-    bodyText += `**Last Seen:** ${finding.finding_status.last_seen_date}\n\n`;
     bodyText += `\n${finding.description}`;
     bodyText += `\n\nDon't know how to fix this? Don't know why this was reported?<br><a href="http://www.veracode.com">Get Assistance from Veracode</a>`;
     const labels = [
         getSeverityLabel(finding.finding_details.severity),
+        getCWELabel(finding.finding_details.cwe.id),
         'veracode-dast',
     ];
     const response = await octokit.rest.issues.create({
@@ -30552,6 +30553,106 @@ async function getAllVeracodeIssues(octokit, options) {
 
 /***/ }),
 
+/***/ 3175:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.createLabels = createLabels;
+exports.ensureCWELabel = ensureCWELabel;
+const flawLabels = [
+    {
+        name: 'VeracodeFlaw: Very High',
+        color: 'd92b85',
+        description: 'A Veracode Flaw, Very High severity',
+        severity: 5,
+    },
+    {
+        name: 'VeracodeFlaw: High',
+        color: 'e61f25',
+        description: 'A Veracode Flaw, High severity',
+        severity: 4,
+    },
+    {
+        name: 'VeracodeFlaw: Medium',
+        color: 'fd7333',
+        description: 'A Veracode Flaw, Medium severity',
+        severity: 3,
+    },
+    {
+        name: 'VeracodeFlaw: Low',
+        color: 'ffcc33',
+        description: 'A Veracode Flaw, Low severity',
+        severity: 2,
+    },
+    {
+        name: 'VeracodeFlaw: Very Low',
+        color: 'c9da2c',
+        description: 'A Veracode Flaw, Very Low severity',
+        severity: 1,
+    },
+    {
+        name: 'VeracodeFlaw: Informational',
+        color: '8dbd3e',
+        description: 'A Veracode Flaw, Informational severity',
+        severity: 0,
+    },
+];
+const otherLabels = [
+    {
+        id: 'dast',
+        name: 'veracode-dast',
+        color: '76a6b6',
+        description: 'A Veracode DAST finding',
+    },
+];
+async function createLabels(octokit, options) {
+    console.log('Creating Veracode labels');
+    const allLabels = [...flawLabels, ...otherLabels];
+    for (const label of allLabels) {
+        try {
+            await octokit.rest.issues.createLabel({
+                owner: options.owner,
+                repo: options.repo,
+                name: label.name,
+                color: label.color,
+                description: label.description,
+            });
+            console.log(`Label "${label.name}" successfully created`);
+        }
+        catch (error) {
+            if (error.status === 422) {
+                console.warn(`Label "${label.name}" probably already exists (ignored)`);
+            }
+            else {
+                console.error(`Error creating label "${label.name}": ${error.message}`);
+            }
+        }
+    }
+}
+async function ensureCWELabel(octokit, cweId, options) {
+    const labelName = `CWE-${cweId}`;
+    try {
+        await octokit.rest.issues.createLabel({
+            owner: options.owner,
+            repo: options.repo,
+            name: labelName,
+            color: '0366d6',
+            description: `CWE-${cweId} vulnerability`,
+        });
+        console.log(`CWE label "${labelName}" created`);
+    }
+    catch (error) {
+        if (error.status !== 422) {
+            console.warn(`Could not create CWE label "${labelName}": ${error.message}`);
+        }
+    }
+}
+
+
+/***/ }),
+
 /***/ 9708:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
@@ -30597,6 +30698,7 @@ const rest_1 = __nccwpck_require__(821);
 const findings_service_1 = __nccwpck_require__(8127);
 const issue_service_1 = __nccwpck_require__(5938);
 const annotation_service_1 = __nccwpck_require__(1300);
+const label_service_1 = __nccwpck_require__(3175);
 async function handleLoadResults(inputs) {
     const token = core.getInput('token');
     const owner = core.getInput('owner');
@@ -30611,6 +30713,8 @@ async function handleLoadResults(inputs) {
         repo,
     };
     try {
+        console.log('Creating/ensuring labels exist...');
+        await (0, label_service_1.createLabels)(octokit, issueOptions);
         console.log(`Finding application profile: ${profileName}`);
         const applicationGuid = await (0, findings_service_1.getApplicationGuidByProfileName)(vid, vkey, profileName);
         console.log(`Found application GUID: ${applicationGuid}`);
@@ -30637,6 +30741,7 @@ async function handleLoadResults(inputs) {
                     continue;
                 }
                 console.log(`Creating new issue for finding ${findingId}`);
+                await (0, label_service_1.ensureCWELabel)(octokit, finding.finding_details.cwe.id, issueOptions);
                 const issueNumber = await (0, issue_service_1.createOrUpdateIssue)(octokit, finding, issueOptions);
                 if (finding.annotations && finding.annotations.length > 0) {
                     const annotationResult = (0, annotation_service_1.processAnnotations)(finding.annotations);

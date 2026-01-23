@@ -41,14 +41,22 @@ export function parseVeracodeFindingID(vid: string): { prefix: string; findingNu
 }
 
 /**
- * Get severity label name
+ * Get severity label name (matching veracode-flaws-to-issues format)
  */
 function getSeverityLabel(severity: number): string {
-  if (severity >= 5) return 'severity-critical';
-  if (severity >= 4) return 'severity-high';
-  if (severity >= 3) return 'severity-medium';
-  if (severity >= 2) return 'severity-low';
-  return 'severity-informational';
+  if (severity >= 5) return 'VeracodeFlaw: Very High';
+  if (severity >= 4) return 'VeracodeFlaw: High';
+  if (severity >= 3) return 'VeracodeFlaw: Medium';
+  if (severity >= 2) return 'VeracodeFlaw: Low';
+  if (severity >= 1) return 'VeracodeFlaw: Very Low';
+  return 'VeracodeFlaw: Informational';
+}
+
+/**
+ * Get CWE label name
+ */
+function getCWELabel(cweId: number): string {
+  return `CWE-${cweId}`;
 }
 
 /**
@@ -62,7 +70,7 @@ export async function createOrUpdateIssue(
   const vid = createVeracodeFindingID(finding);
   const title = `${finding.finding_details.cwe.name} ('${finding.finding_details.finding_category.name}') ${vid}`;
   
-  // Build issue body
+  // Build issue body (removed status, resolution, resolution_status, first_found_date, last_seen_date)
   let bodyText = `**URL:** ${finding.finding_details.url}\n\n`;
   bodyText += `**Path:** ${finding.finding_details.path}\n\n`;
   bodyText += `**Hostname:** ${finding.finding_details.hostname}\n\n`;
@@ -73,16 +81,12 @@ export async function createOrUpdateIssue(
   bodyText += `**Plugin:** ${finding.finding_details.plugin}\n\n`;
   bodyText += `**Severity:** ${finding.finding_details.severity}\n\n`;
   bodyText += `**Attack Vector:** ${finding.finding_details.attack_vector}\n\n`;
-  bodyText += `**Status:** ${finding.finding_status.status}\n\n`;
-  bodyText += `**Resolution:** ${finding.finding_status.resolution}\n\n`;
-  bodyText += `**Resolution Status:** ${finding.finding_status.resolution_status}\n\n`;
-  bodyText += `**First Found:** ${finding.finding_status.first_found_date}\n\n`;
-  bodyText += `**Last Seen:** ${finding.finding_status.last_seen_date}\n\n`;
   bodyText += `\n${finding.description}`;
   bodyText += `\n\nDon't know how to fix this? Don't know why this was reported?<br><a href="http://www.veracode.com">Get Assistance from Veracode</a>`;
   
   const labels = [
     getSeverityLabel(finding.finding_details.severity),
+    getCWELabel(finding.finding_details.cwe.id),
     'veracode-dast',
   ];
   

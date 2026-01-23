@@ -17,6 +17,7 @@ import {
   processAnnotations,
   addAnnotationComments,
 } from './annotation-service';
+import { createLabels, ensureCWELabel } from './label-service';
 import { Inputs } from '../inputs';
 
 /**
@@ -38,6 +39,10 @@ export async function handleLoadResults(inputs: Inputs): Promise<void> {
   };
   
   try {
+    // Step 0: Create labels
+    console.log('Creating/ensuring labels exist...');
+    await createLabels(octokit, issueOptions);
+    
     // Step 1: Get application GUID from profile name
     console.log(`Finding application profile: ${profileName}`);
     const applicationGuid = await getApplicationGuidByProfileName(vid, vkey, profileName);
@@ -76,6 +81,8 @@ export async function handleLoadResults(inputs: Inputs): Promise<void> {
         }
         
         console.log(`Creating new issue for finding ${findingId}`);
+        // Ensure CWE label exists before creating issue
+        await ensureCWELabel(octokit, finding.finding_details.cwe.id, issueOptions);
         const issueNumber = await createOrUpdateIssue(octokit, finding, issueOptions);
         
         // Process annotations for new issue
