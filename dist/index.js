@@ -29871,6 +29871,7 @@ async function getResourceByAttribute(vid, vkey, resource) {
     try {
         const response = await fetch(appUrl, { headers });
         const data = await response.json();
+        console.log(data);
         return data;
     }
     catch (error) {
