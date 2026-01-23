@@ -81,6 +81,53 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
   }
 }
 
+interface GETResource {
+  resourceUri: string;
+  queryParams?: Record<string, string>;
+}
+
+export async function getResource<T>(vid: string, vkey: string, resource: GETResource): Promise<T> {
+  const resourceUri = resource.resourceUri;
+  const queryParams = resource.queryParams || {};
+  let host = appConfig.hostName.veracode.us;
+  if (vid.startsWith('vera01ei-')) {
+    host = appConfig.hostName.veracode.eu;
+    vid = vid.split('-')[1] || '';  // Extract part after '-'
+    vkey = vkey.split('-')[1] || ''; // Extract part after '-'
+  }
+  
+  // Build query string
+  const queryString = Object.keys(queryParams)
+    .filter(key => queryParams[key] !== undefined && queryParams[key] !== null)
+    .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(queryParams[key])}`)
+    .join('&');
+  
+  const urlQueryParams = queryString ? `?${queryString}` : '';
+  const queryUrl = resourceUri + urlQueryParams;
+  
+  const headers = {
+    Authorization: calculateAuthorizationHeader({
+      id: vid,
+      key: vkey,
+      host: host,
+      url: queryUrl,
+      method: 'GET',
+    }),
+  };
+  const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
+  try {
+    const response = await fetch(appUrl, { headers });
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+    const data = await response.json();
+    return data as T;
+  } catch (error) {
+    throw new Error(`Failed to fetch resource: ${error}`);
+  }
+}
+
 export async function deleteResourceById(vid: string, vkey: string, resource: ResourceById): Promise<void> {
   const resourceUri = resource.resourceUri;
   const resourceId = resource.resourceId;
