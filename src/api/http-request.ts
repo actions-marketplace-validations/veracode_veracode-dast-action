@@ -22,16 +22,21 @@ export async function postResource<T>(vid: string, vkey: string, resource: POSTR
   const resourceUri = resource.resourceUri;
   const body = resource.body;
   console.log(body);
+  
+  // Handle EU region credentials (don't modify original parameters)
+  let actualVid = vid;
+  let actualVkey = vkey;
   let host = appConfig.hostName.veracode.us;
   if (vid.startsWith('vera01ei-')) {
     host = appConfig.hostName.veracode.eu;
-    vid = vid.split('-')[1] || '';  // Extract part after '-'
-    vkey = vkey.split('-')[1] || ''; // Extract part after '-'
+    actualVid = vid.split('-')[1] || '';  // Extract part after '-'
+    actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
+  
   const headers = {
     Authorization: calculateAuthorizationHeader({
-      id: vid,
-      key: vkey,
+      id: actualVid,
+      key: actualVkey,
       host: host,
       url: resourceUri,
       method: 'POST',
@@ -54,20 +59,25 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
   const resourceUri = resource.resourceUri;
   const queryAttribute = resource.queryAttribute;
   const queryValue = resource.queryValue;
+  
+  // Handle EU region credentials (don't modify original parameters)
+  let actualVid = vid;
+  let actualVkey = vkey;
   let host = appConfig.hostName.veracode.us;
   if (vid.startsWith('vera01ei-')) {
     host = appConfig.hostName.veracode.eu;
-    vid = vid.split('-')[1] || '';  // Extract part after '-'
-    vkey = vkey.split('-')[1] || ''; // Extract part after '-'
+    actualVid = vid.split('-')[1] || '';  // Extract part after '-'
+    actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
+  
   // URL encode the query value
   const encodedQueryValue = encodeURIComponent(queryValue);
   const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
   const queryUrl = resourceUri + urlQueryParams;
   const headers = {
     Authorization: calculateAuthorizationHeader({
-      id: vid,
-      key: vkey,
+      id: actualVid,
+      key: actualVkey,
       host: host,
       url: queryUrl,
       method: 'GET',
@@ -91,11 +101,15 @@ interface GETResource {
 export async function getResource<T>(vid: string, vkey: string, resource: GETResource): Promise<T> {
   const resourceUri = resource.resourceUri;
   const queryParams = resource.queryParams || {};
+  
+  // Handle EU region credentials (don't modify original parameters)
+  let actualVid = vid;
+  let actualVkey = vkey;
   let host = appConfig.hostName.veracode.us;
   if (vid.startsWith('vera01ei-')) {
     host = appConfig.hostName.veracode.eu;
-    vid = vid.split('-')[1] || '';  // Extract part after '-'
-    vkey = vkey.split('-')[1] || ''; // Extract part after '-'
+    actualVid = vid.split('-')[1] || '';  // Extract part after '-'
+    actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
   
   // Build query string
@@ -109,8 +123,8 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
   
   const headers = {
     Authorization: calculateAuthorizationHeader({
-      id: vid,
-      key: vkey,
+      id: actualVid,
+      key: actualVkey,
       host: host,
       url: queryUrl,
       method: 'GET',
@@ -133,17 +147,22 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
 export async function deleteResourceById(vid: string, vkey: string, resource: ResourceById): Promise<void> {
   const resourceUri = resource.resourceUri;
   const resourceId = resource.resourceId;
+  
+  // Handle EU region credentials (don't modify original parameters)
+  let actualVid = vid;
+  let actualVkey = vkey;
   let host = appConfig.hostName.veracode.us;
   if (vid.startsWith('vera01ei-')) {
     host = appConfig.hostName.veracode.eu;
-    vid = vid.split('-')[1] || '';  // Extract part after '-'
-    vkey = vkey.split('-')[1] || ''; // Extract part after '-'
+    actualVid = vid.split('-')[1] || '';  // Extract part after '-'
+    actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
+  
   const queryUrl = `${resourceUri}/${resourceId}`;
   const headers = {
     Authorization: calculateAuthorizationHeader({
-      id: vid,
-      key: vkey,
+      id: actualVid,
+      key: actualVkey,
       host: host,
       url: queryUrl,
       method: 'DELETE',

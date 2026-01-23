@@ -29813,16 +29813,18 @@ async function postResource(vid, vkey, resource) {
     const resourceUri = resource.resourceUri;
     const body = resource.body;
     console.log(body);
+    let actualVid = vid;
+    let actualVkey = vkey;
     let host = app_config_1.default.hostName.veracode.us;
     if (vid.startsWith('vera01ei-')) {
         host = app_config_1.default.hostName.veracode.eu;
-        vid = vid.split('-')[1] || '';
-        vkey = vkey.split('-')[1] || '';
+        actualVid = vid.split('-')[1] || '';
+        actualVkey = vkey.split('-')[1] || '';
     }
     const headers = {
         Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
-            id: vid,
-            key: vkey,
+            id: actualVid,
+            key: actualVkey,
             host: host,
             url: resourceUri,
             method: 'POST',
@@ -29845,19 +29847,21 @@ async function getResourceByAttribute(vid, vkey, resource) {
     const resourceUri = resource.resourceUri;
     const queryAttribute = resource.queryAttribute;
     const queryValue = resource.queryValue;
+    let actualVid = vid;
+    let actualVkey = vkey;
     let host = app_config_1.default.hostName.veracode.us;
     if (vid.startsWith('vera01ei-')) {
         host = app_config_1.default.hostName.veracode.eu;
-        vid = vid.split('-')[1] || '';
-        vkey = vkey.split('-')[1] || '';
+        actualVid = vid.split('-')[1] || '';
+        actualVkey = vkey.split('-')[1] || '';
     }
     const encodedQueryValue = encodeURIComponent(queryValue);
     const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
     const queryUrl = resourceUri + urlQueryParams;
     const headers = {
         Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
-            id: vid,
-            key: vkey,
+            id: actualVid,
+            key: actualVkey,
             host: host,
             url: queryUrl,
             method: 'GET',
@@ -29876,11 +29880,13 @@ async function getResourceByAttribute(vid, vkey, resource) {
 async function getResource(vid, vkey, resource) {
     const resourceUri = resource.resourceUri;
     const queryParams = resource.queryParams || {};
+    let actualVid = vid;
+    let actualVkey = vkey;
     let host = app_config_1.default.hostName.veracode.us;
     if (vid.startsWith('vera01ei-')) {
         host = app_config_1.default.hostName.veracode.eu;
-        vid = vid.split('-')[1] || '';
-        vkey = vkey.split('-')[1] || '';
+        actualVid = vid.split('-')[1] || '';
+        actualVkey = vkey.split('-')[1] || '';
     }
     const queryString = Object.keys(queryParams)
         .filter(key => queryParams[key] !== undefined && queryParams[key] !== null)
@@ -29890,8 +29896,8 @@ async function getResource(vid, vkey, resource) {
     const queryUrl = resourceUri + urlQueryParams;
     const headers = {
         Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
-            id: vid,
-            key: vkey,
+            id: actualVid,
+            key: actualVkey,
             host: host,
             url: queryUrl,
             method: 'GET',
@@ -29914,17 +29920,19 @@ async function getResource(vid, vkey, resource) {
 async function deleteResourceById(vid, vkey, resource) {
     const resourceUri = resource.resourceUri;
     const resourceId = resource.resourceId;
+    let actualVid = vid;
+    let actualVkey = vkey;
     let host = app_config_1.default.hostName.veracode.us;
     if (vid.startsWith('vera01ei-')) {
         host = app_config_1.default.hostName.veracode.eu;
-        vid = vid.split('-')[1] || '';
-        vkey = vkey.split('-')[1] || '';
+        actualVid = vid.split('-')[1] || '';
+        actualVkey = vkey.split('-')[1] || '';
     }
     const queryUrl = `${resourceUri}/${resourceId}`;
     const headers = {
         Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
-            id: vid,
-            key: vkey,
+            id: actualVid,
+            key: actualVkey,
             host: host,
             url: queryUrl,
             method: 'DELETE',
