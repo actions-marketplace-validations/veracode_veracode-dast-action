@@ -29894,18 +29894,24 @@ async function getResource(vid, vkey, resource) {
         .join('&');
     const urlQueryParams = queryString ? `?${queryString}` : '';
     const queryUrl = resourceUri + urlQueryParams;
+    const authorizationHeader = (0, veracode_hmac_1.calculateAuthorizationHeader)({
+        id: actualVid,
+        key: actualVkey,
+        host: host,
+        url: queryUrl,
+        method: 'GET',
+    });
     const headers = {
-        Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
-            id: actualVid,
-            key: actualVkey,
-            host: host,
-            url: queryUrl,
-            method: 'GET',
-        }),
+        'Authorization': authorizationHeader,
+        'Content-Type': 'application/json',
     };
     const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
+    console.log(`Making GET request to: ${appUrl}`);
     try {
-        const response = await fetch(appUrl, { headers });
+        const response = await fetch(appUrl, {
+            method: 'GET',
+            headers: headers,
+        });
         if (!response.ok) {
             const errorText = await response.text();
             throw new Error(`HTTP ${response.status}: ${errorText}`);

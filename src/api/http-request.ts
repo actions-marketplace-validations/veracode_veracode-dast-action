@@ -121,22 +121,34 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
   const urlQueryParams = queryString ? `?${queryString}` : '';
   const queryUrl = resourceUri + urlQueryParams;
   
-  const headers = {
-    Authorization: calculateAuthorizationHeader({
-      id: actualVid,
-      key: actualVkey,
-      host: host,
-      url: queryUrl,
-      method: 'GET',
-    }),
+  // Calculate HMAC authorization header
+  const authorizationHeader = calculateAuthorizationHeader({
+    id: actualVid,
+    key: actualVkey,
+    host: host,
+    url: queryUrl,
+    method: 'GET',
+  });
+  
+  const headers: HeadersInit = {
+    'Authorization': authorizationHeader,
+    'Content-Type': 'application/json',
   };
+  
   const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
+  console.log(`Making GET request to: ${appUrl}`);
+  
   try {
-    const response = await fetch(appUrl, { headers });
+    const response = await fetch(appUrl, { 
+      method: 'GET',
+      headers: headers,
+    });
+    
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
+    
     const data = await response.json();
     return data as T;
   } catch (error) {
