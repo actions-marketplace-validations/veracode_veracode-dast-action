@@ -30343,8 +30343,7 @@ async function getApplicationGuidByProfileName(vid, vkey, profileName) {
     const resource = {
         resourceUri: app_config_1.default.api.veracode.applicationUri,
         queryParams: {
-            name: profileName,
-            published_scans_only: 'false',
+            name: profileName
         },
     };
     const response = await http.getResource(vid, vkey, resource);

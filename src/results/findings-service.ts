@@ -76,8 +76,7 @@ export async function getApplicationGuidByProfileName(
   const resource = {
     resourceUri: appConfig.api.veracode.applicationUri,
     queryParams: {
-      name: profileName,
-      published_scans_only: 'false',
+      name: profileName
     },
   };
   

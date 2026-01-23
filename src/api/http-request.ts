@@ -112,21 +112,23 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
     actualVkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
   
-  // Build query string
+  // Build query string with proper encoding for both URL and signature
   const queryString = Object.keys(queryParams)
     .filter(key => queryParams[key] !== undefined && queryParams[key] !== null)
     .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(queryParams[key])}`)
     .join('&');
   
   const urlQueryParams = queryString ? `?${queryString}` : '';
+  // The queryUrl for HMAC signature should be the path + query params (already encoded)
   const queryUrl = resourceUri + urlQueryParams;
   
-  // Calculate HMAC authorization header
+  // Calculate HMAC authorization header - the url parameter should be the full path with query params
+  // This must match exactly what's in the actual request URL
   const authorizationHeader = calculateAuthorizationHeader({
     id: actualVid,
     key: actualVkey,
     host: host,
-    url: queryUrl,
+    url: queryUrl, // This is already properly formatted: path + ?encoded_query_params
     method: 'GET',
   });
   

@@ -37,7 +37,10 @@ function toHexBinary(input: string): string {
 }
 
 export function calculateAuthorizationHeader(params: AuthorizationHeaderParams): string {
+  // The URL should be used as-is (path + query params, with query params already encoded)
+  // This must match exactly what's in the actual HTTP request
   const uriString = params.url;
+  // The URL in the data string should not be further encoded - it's used as a literal string
   const data = `id=${params.id}&host=${params.host}&url=${uriString}&method=${params.method}`;
   const dateStamp = Date.now().toString();
   const nonceBytes = newNonce();
