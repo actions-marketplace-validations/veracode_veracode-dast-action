@@ -75,11 +75,13 @@ export async function getApplicationGuidByProfileName(
 ): Promise<string> {
   const resource = {
     resourceUri: appConfig.api.veracode.applicationUri,
-    queryAttribute: 'name',
-    queryValue: profileName,
+    queryParams: {
+      name: profileName,
+      published_scans_only: 'false',
+    },
   };
   
-  const response = await http.getResourceByAttribute<{
+  const response = await http.getResource<{
     _embedded: {
       applications: Array<{
         guid: string;
@@ -98,8 +100,9 @@ export async function getApplicationGuidByProfileName(
   );
   
   if (!exactMatch) {
+    const foundNames = response._embedded.applications.map(app => app.profile.name).join(', ');
     throw new Error(
-      `No exact match found for profile name: ${profileName}. Found ${response._embedded.applications.length} profiles.`
+      `No exact match found for profile name: ${profileName}. Found ${response._embedded.applications.length} profile(s): ${foundNames}`
     );
   }
   
