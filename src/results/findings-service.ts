@@ -73,14 +73,14 @@ export async function getApplicationGuidByProfileName(
   vkey: string,
   profileName: string
 ): Promise<string> {
+  // Use getResourceByAttribute which was working for previous API calls
   const resource = {
     resourceUri: appConfig.api.veracode.applicationUri,
-    queryParams: {
-      name: profileName
-    },
+    queryAttribute: 'name',
+    queryValue: profileName,
   };
   
-  const response = await http.getResource<{
+  const response = await http.getResourceByAttribute<{
     _embedded: {
       applications: Array<{
         guid: string;

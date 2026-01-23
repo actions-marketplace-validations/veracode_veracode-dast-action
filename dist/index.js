@@ -30344,11 +30344,10 @@ const http = __importStar(__nccwpck_require__(161));
 async function getApplicationGuidByProfileName(vid, vkey, profileName) {
     const resource = {
         resourceUri: app_config_1.default.api.veracode.applicationUri,
-        queryParams: {
-            name: profileName
-        },
+        queryAttribute: 'name',
+        queryValue: profileName,
     };
-    const response = await http.getResource(vid, vkey, resource);
+    const response = await http.getResourceByAttribute(vid, vkey, resource);
     if (!response._embedded || !response._embedded.applications) {
         throw new Error(`No applications found for profile name: ${profileName}`);
     }

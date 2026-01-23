@@ -123,7 +123,7 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
   const queryUrl = resourceUri + urlQueryParams;
   console.log(queryUrl);
   console.log(queryParams);
-  
+
   
   // Calculate HMAC authorization header - the url parameter should be the full path with query params
   // This must match exactly what's in the actual request URL
@@ -131,7 +131,7 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
     id: actualVid,
     key: actualVkey,
     host: host,
-    url: queryUrl, // This is already properly formatted: path + ?encoded_query_params
+    url: queryUrl,
     method: 'GET',
   });
   
