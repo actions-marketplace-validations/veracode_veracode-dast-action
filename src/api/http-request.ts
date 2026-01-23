@@ -121,6 +121,9 @@ export async function getResource<T>(vid: string, vkey: string, resource: GETRes
   const urlQueryParams = queryString ? `?${queryString}` : '';
   // The queryUrl for HMAC signature should be the path + query params (already encoded)
   const queryUrl = resourceUri + urlQueryParams;
+  console.log(queryUrl);
+  console.log(queryParams);
+  
   
   // Calculate HMAC authorization header - the url parameter should be the full path with query params
   // This must match exactly what's in the actual request URL

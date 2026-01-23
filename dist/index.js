@@ -29894,6 +29894,8 @@ async function getResource(vid, vkey, resource) {
         .join('&');
     const urlQueryParams = queryString ? `?${queryString}` : '';
     const queryUrl = resourceUri + urlQueryParams;
+    console.log(queryUrl);
+    console.log(queryParams);
     const authorizationHeader = (0, veracode_hmac_1.calculateAuthorizationHeader)({
         id: actualVid,
         key: actualVkey,
