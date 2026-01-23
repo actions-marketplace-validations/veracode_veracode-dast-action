@@ -1,7 +1,10 @@
 name: 'Veracode DAST Action'
-description: 'Kick Off Veracode DAST Scan'
+description: 'Kick Off Veracode DAST Scan or Load Results and Create Issues'
 author: 'Vincent Deng'
 inputs:
+  action_type:
+    description: 'Action type: start-scan or load-results'
+    required: true
   vid:
     description: 'Veracode ID'
     required: true
@@ -9,8 +12,11 @@ inputs:
     description: 'Veracode Key'
     required: true
   dast_config_file_name:
-    description: 'Dast Config File Name'
-    required: true
+    description: 'DAST Config File Name (required for start-scan)'
+    required: false
+  profile_name:
+    description: 'Veracode Application Profile Name (required for load-results)'
+    required: false
   token:
     description: 'your GITHUB_TOKEN'
     required: true
