@@ -88,17 +88,10 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
   
   const appUrl = `https://${host}${resourceUri}${urlQueryParams}`;
 
-  console.log('queryUrl:', queryUrl);
-  console.log('queryAttribute:', queryAttribute);
-  console.log('queryValue:', queryValue); 
-  console.log('resourceUri:', resourceUri);
-  console.log('appUrl:', appUrl);
-  console.log('headers:', headers);
 
   try {
     const response = await fetch(appUrl, { headers });
     const data = await response.json();
-    console.log(data);
     return data as T;
   } catch (error) {
     throw new Error(`Failed to fetch resource: ${error}`);
