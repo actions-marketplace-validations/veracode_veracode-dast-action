@@ -60,7 +60,9 @@ export async function getResourceByAttribute<T>(vid: string, vkey: string, resou
     vid = vid.split('-')[1] || '';  // Extract part after '-'
     vkey = vkey.split('-')[1] || ''; // Extract part after '-'
   }
-  const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${queryValue}` : '';
+  // URL encode the query value
+  const encodedQueryValue = encodeURIComponent(queryValue);
+  const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
   const queryUrl = resourceUri + urlQueryParams;
   const headers = {
     Authorization: calculateAuthorizationHeader({

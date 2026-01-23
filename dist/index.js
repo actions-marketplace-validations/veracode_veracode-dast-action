@@ -29851,7 +29851,8 @@ async function getResourceByAttribute(vid, vkey, resource) {
         vid = vid.split('-')[1] || '';
         vkey = vkey.split('-')[1] || '';
     }
-    const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${queryValue}` : '';
+    const encodedQueryValue = encodeURIComponent(queryValue);
+    const urlQueryParams = queryAttribute !== '' ? `?${queryAttribute}=${encodedQueryValue}` : '';
     const queryUrl = resourceUri + urlQueryParams;
     const headers = {
         Authorization: (0, veracode_hmac_1.calculateAuthorizationHeader)({
