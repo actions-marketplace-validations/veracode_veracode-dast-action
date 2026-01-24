@@ -6,3 +6,6 @@ tests
 .idea
 .DS_Store
 examples/*
+PR_NOTES.md
+.gitignore
+RELEASE_NOTES.md
